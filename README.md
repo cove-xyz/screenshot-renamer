@@ -20,7 +20,27 @@ When you take a screenshot, this tool:
 - **Python 3.10+** (check with `python3 --version`)
 - **Google Gemini API key** (free) or Anthropic Claude API key (paid)
 
-## Setup Instructions
+## Option 1: Easy Setup with Claude Code
+
+If you have [Claude Code](https://claude.ai/code) installed, you can set up everything with a single prompt:
+
+```
+Clone https://github.com/cove-xyz/screenshot-renamer, set it up with a
+virtual environment, and help me configure it with my Gemini API key.
+My screenshots are saved in ~/Desktop/Screenshots.
+```
+
+Claude Code will:
+1. Clone the repository
+2. Create the virtual environment
+3. Install dependencies
+4. Help you get a Gemini API key if needed
+5. Create and configure the `.env` file
+6. Run the app for you
+
+This is the easiest way to get started if you're not comfortable with the command line.
+
+## Option 2: Manual Setup
 
 ### Step 1: Download the Project
 
@@ -201,26 +221,6 @@ The tool processes most recent screenshots first, so your newest files get renam
 - **Gemini free tier**: Run 500-1000 at a time, wait an hour if rate limited
 - **Claude**: No real limits, but costs add up (~$10-20 for 1000 screenshots)
 - Run overnight for very large batches
-
-## Easy Setup with Claude Code
-
-If you have [Claude Code](https://claude.ai/code) installed, you can set up everything with a single prompt:
-
-```
-Clone https://github.com/cove-xyz/screenshot-renamer, set it up with a
-virtual environment, and help me configure it with my Gemini API key.
-My screenshots are saved in ~/Desktop/Screenshots.
-```
-
-Claude Code will:
-1. Clone the repository
-2. Create the virtual environment
-3. Install dependencies
-4. Help you get a Gemini API key if needed
-5. Create and configure the `.env` file
-6. Run the app for you
-
-This is the easiest way to get started if you're not comfortable with the command line.
 
 ## Troubleshooting
 
