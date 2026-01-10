@@ -59,13 +59,18 @@ Open the `.env` file in any text editor and add your API key:
 GEMINI_API_KEY=AIzaSy...your-key-here...
 ```
 
-Also update `WATCH_FOLDER` to where your screenshots are saved:
+This guide assumes your screenshots save to `~/Desktop/Screenshots`. To set this up on macOS:
+
+1. Create the folder: `mkdir ~/Desktop/Screenshots`
+2. Open **Screenshot.app** (press `Cmd+Shift+5`)
+3. Click **Options** → under "Save to", select **Other Location...**
+4. Choose the `Screenshots` folder on your Desktop
+
+If your screenshots go somewhere else, update `WATCH_FOLDER` in the `.env` file:
 
 ```
 WATCH_FOLDER=~/Desktop/Screenshots
 ```
-
-> **Tip:** On macOS, screenshots go to Desktop by default. If you've changed this in System Settings > Screenshots, use that folder path.
 
 ### Step 5: Run the App
 
