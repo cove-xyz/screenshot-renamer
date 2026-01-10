@@ -115,6 +115,108 @@ Edit the `.env` file to customize:
 
 For most users, the free Gemini tier is more than enough.
 
+## Run Automatically on Startup
+
+To have the watcher run continuously in the background (even after restarting your Mac):
+
+### Step 1: Create a Launch Agent
+
+```bash
+mkdir -p ~/Library/LaunchAgents
+cat > ~/Library/LaunchAgents/com.screenshot-renamer.plist << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.screenshot-renamer</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>menubar.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>~/Desktop/screenshot-renamer</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+</dict>
+</plist>
+EOF
+```
+
+> **Note:** Update the `WorkingDirectory` path if you installed the project somewhere else.
+
+### Step 2: Load the Launch Agent
+
+```bash
+launchctl load ~/Library/LaunchAgents/com.screenshot-renamer.plist
+```
+
+The menu bar app will now start automatically when you log in.
+
+### To Stop Auto-Start
+
+```bash
+launchctl unload ~/Library/LaunchAgents/com.screenshot-renamer.plist
+rm ~/Library/LaunchAgents/com.screenshot-renamer.plist
+```
+
+## Processing Large Historical Batches
+
+If you have hundreds or thousands of old screenshots to rename:
+
+### Estimate the Cost First
+
+```bash
+# Count how many unprocessed screenshots you have
+ls ~/Desktop/Screenshots/Screenshot* 2>/dev/null | wc -l
+```
+
+- **Gemini (free)**: ~1,500 screenshots/day (free tier limit)
+- **Claude (paid)**: ~$0.01-0.02 per screenshot
+
+### Run a Large Batch
+
+```bash
+source venv/bin/activate
+
+# Process all unprocessed screenshots (most recent first)
+python main.py --batch
+
+# Or process in chunks (e.g., 500 at a time)
+python main.py --batch --limit 500
+```
+
+The tool processes most recent screenshots first, so your newest files get renamed even if you hit rate limits.
+
+### Tips for Large Batches
+
+- **Gemini free tier**: Run 500-1000 at a time, wait an hour if rate limited
+- **Claude**: No real limits, but costs add up (~$10-20 for 1000 screenshots)
+- Run overnight for very large batches
+
+## Easy Setup with Claude Code
+
+If you have [Claude Code](https://claude.ai/code) installed, you can set up everything with a single prompt:
+
+```
+Clone https://github.com/cove-xyz/screenshot-renamer, set it up with a
+virtual environment, and help me configure it with my Gemini API key.
+My screenshots are saved in ~/Desktop/Screenshots.
+```
+
+Claude Code will:
+1. Clone the repository
+2. Create the virtual environment
+3. Install dependencies
+4. Help you get a Gemini API key if needed
+5. Create and configure the `.env` file
+6. Run the app for you
+
+This is the easiest way to get started if you're not comfortable with the command line.
+
 ## Troubleshooting
 
 **"No module named 'rumps'"**
