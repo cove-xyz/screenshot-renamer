@@ -3,6 +3,10 @@
 
 import threading
 import rumps
+from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
+
+# Hide the Dock icon
+NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyAccessory)
 from pathlib import Path
 
 from screenshot_renamer.config import load_config, validate_config

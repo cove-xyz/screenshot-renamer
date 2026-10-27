@@ -1,0 +1,7 @@
+# Declared metadata. Volatile state (last deploy, cron status, git drift)
+# is probed live by ~/Coding/_meta/coding-status — never recorded here.
+name: screenshot-renamer
+owner: cove-xyz
+status: live
+purpose: Auto-renames screenshots from a menubar agent
+runs: launchd:com.screenshot-renamer
