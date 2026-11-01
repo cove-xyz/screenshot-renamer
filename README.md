@@ -1,242 +1,66 @@
 # Screenshot Renamer
 
-Automatically rename your screenshots based on their content using AI vision.
+A tiny macOS menu bar app that renames screenshots by what's in them.
 
-**Before:** `Screenshot 2026-01-10 at 9.00.23 AM.png`
+`Screenshot 2026-06-24 at 9.19.14 AM.png` → `b2c2-vs-best-cex-gap-per-10k-2026-06-24.png`
 
-**After:** `slack-conversation-with-john-2026-01-10.png`
+Everything happens on your Mac. Vision reads the text, and Apple's on-device
+model looks at the image itself. No API keys, no cost, nothing uploaded, so
+it's safe for screenshots of balances, dashboards and private messages.
 
-## How It Works
+## What it does
 
-When you take a screenshot, this tool:
-1. Detects the new screenshot
-2. Sends it to an AI vision model (Google Gemini or Claude)
-3. Gets a short description of what's in the image
-4. Renames the file automatically
+- **Watches wherever macOS saves screenshots.** It reads the setting from the
+  Screenshot app (⌘⇧5 → Options → Save to), so there's nothing to configure.
+  If you change that setting, it follows.
+- **Renames each new screenshot in about 2 seconds.** The name starts with the
+  app or site, then the specific subject, then the day the screenshot was taken.
+  The app that was frontmost when you took it is passed to the model as a hint.
+- **Renames your backlog on request.** Use *Rename N Older Screenshots…* in the
+  menu. It works newest first and you can stop at any time.
+- **Lets you undo.** ⌘Z in the menu undoes the last rename, and every rename is
+  written to a plain-text log (*Show Rename Log*) with the old and new paths.
+- **Stays quiet.** There are no notifications. The menu bar icon shows a
+  checkmark briefly after each rename, and the 5 most recent renames appear in
+  the menu (click one to show it in Finder).
 
 ## Requirements
 
-- **macOS** (tested on macOS Sequoia)
-- **Python 3.10+** (check with `python3 --version`)
-- **Google Gemini API key** (free) or Anthropic Claude API key (paid)
+macOS 27 on Apple silicon with Apple Intelligence on. If Apple Intelligence is
+off, it falls back to naming from the screenshot's text alone, and the menu
+tells you so.
 
-## Option 1: Easy Setup with Claude Code
-
-If you have [Claude Code](https://claude.ai/code) installed, you can set up everything with a single prompt:
-
-```
-Clone https://github.com/cove-xyz/screenshot-renamer, set it up with a
-virtual environment, and help me configure it with my Gemini API key.
-My screenshots are saved in ~/Desktop/Screenshots.
-```
-
-Claude Code will:
-1. Clone the repository
-2. Create the virtual environment
-3. Install dependencies
-4. Help you get a Gemini API key if needed
-5. Create and configure the `.env` file
-6. Run the app for you
-
-This is the easiest way to get started if you're not comfortable with the command line.
-
-## Option 2: Manual Setup
-
-### Step 1: Download the Project
-
-Open Terminal and run:
+## Build and install
 
 ```bash
-cd ~/Desktop
-git clone https://github.com/cove-xyz/screenshot-renamer.git
-cd screenshot-renamer
+./build.sh install    # builds with the Command Line Tools, copies to ~/Applications, launches
 ```
 
-### Step 2: Set Up Python Environment
+The first launch registers it as a login item. You can toggle this with
+*Open at Login*.
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+## Files
 
-### Step 3: Get a Free Gemini API Key
+| | |
+|---|---|
+| `Sources/App.swift` | menu bar item and menu |
+| `Sources/Renamer.swift` | folder watching, queue, renaming, log, undo |
+| `Sources/Namer.swift` | OCR, on-device model prompt, filename cleanup |
+| `~/Library/Application Support/Screenshot Renamer/renames.log` | `time  old-path  new-path`, tab-separated |
+| `…/skipped.txt` | files it couldn't name, or that you un-renamed, so it won't retry them |
 
-1. Go to [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-2. Sign in with your Google account
-3. Click "Create API Key"
-4. Copy the key (starts with `AIza...`)
+To point it at a different folder:
+`defaults write xyz.cove.screenshot-renamer folder ~/Somewhere`. Undo it with
+`defaults delete xyz.cove.screenshot-renamer folder`.
 
-### Step 4: Configure the App
+## History
 
-```bash
-cp .env.example .env
-```
+v1 (Jan 2026) was a Python + rumps app that sent each screenshot to Gemini or
+Claude. It broke when `gemini-2.0-flash` was retired. It also never started
+watching on its own: you had to click *Start Watching* after every login. v2 is
+a from-scratch native rewrite.
 
-Open the `.env` file in any text editor and add your API key:
-
-```
-GEMINI_API_KEY=AIzaSy...your-key-here...
-```
-
-This guide assumes your screenshots save to `~/Desktop/Screenshots`. To set this up on macOS:
-
-1. Create the folder: `mkdir ~/Desktop/Screenshots`
-2. Open **Screenshot.app** (press `Cmd+Shift+5`)
-3. Click **Options** → under "Save to", select **Other Location...**
-4. Choose the `Screenshots` folder on your Desktop
-
-If your screenshots go somewhere else, update `WATCH_FOLDER` in the `.env` file:
-
-```
-WATCH_FOLDER=~/Desktop/Screenshots
-```
-
-### Step 5: Run the App
-
-**Option A: Menu Bar App (Recommended)**
-
-```bash
-source venv/bin/activate
-python menubar.py
-```
-
-Look for the 📷 camera icon in your menu bar. Click it to:
-- **Process Last 10** — Rename your 10 most recent screenshots
-- **Start Watching** — Auto-rename new screenshots as you take them
-- **Quit** — Close the app
-
-**Option B: Command Line**
-
-```bash
-source venv/bin/activate
-
-# Watch for new screenshots (runs until you press Ctrl+C)
-python main.py
-
-# Process existing screenshots (most recent first)
-python main.py --batch
-
-# Process only the last 50 screenshots
-python main.py --batch --limit 50
-```
-
-## Configuration Options
-
-Edit the `.env` file to customize:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `GEMINI_API_KEY` | — | Your Google Gemini API key (free tier available) |
-| `ANTHROPIC_API_KEY` | — | Your Anthropic Claude API key (paid, used as fallback) |
-| `WATCH_FOLDER` | `~/Desktop` | Folder where your screenshots are saved |
-| `MAX_FILENAME_LENGTH` | `50` | Maximum characters in the generated filename |
-| `INCLUDE_DATE` | `true` | Add today's date to filenames |
-
-## API Costs
-
-- **Google Gemini**: Free tier includes 15 requests/minute, 1,500 requests/day
-- **Anthropic Claude**: ~$0.01-0.02 per screenshot (paid)
-
-For most users, the free Gemini tier is more than enough.
-
-## Run Automatically on Startup
-
-To have the watcher run continuously in the background (even after restarting your Mac):
-
-### Step 1: Create a Launch Agent
-
-```bash
-mkdir -p ~/Library/LaunchAgents
-cat > ~/Library/LaunchAgents/com.screenshot-renamer.plist << 'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.screenshot-renamer</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/bin/python3</string>
-        <string>menubar.py</string>
-    </array>
-    <key>WorkingDirectory</key>
-    <string>~/Desktop/screenshot-renamer</string>
-    <key>RunAtLoad</key>
-    <true/>
-    <key>KeepAlive</key>
-    <true/>
-</dict>
-</plist>
-EOF
-```
-
-> **Note:** Update the `WorkingDirectory` path if you installed the project somewhere else.
-
-### Step 2: Load the Launch Agent
-
-```bash
-launchctl load ~/Library/LaunchAgents/com.screenshot-renamer.plist
-```
-
-The menu bar app will now start automatically when you log in.
-
-### To Stop Auto-Start
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.screenshot-renamer.plist
-rm ~/Library/LaunchAgents/com.screenshot-renamer.plist
-```
-
-## Processing Large Historical Batches
-
-If you have hundreds or thousands of old screenshots to rename:
-
-### Estimate the Cost First
-
-```bash
-# Count how many unprocessed screenshots you have
-ls ~/Desktop/Screenshots/Screenshot* 2>/dev/null | wc -l
-```
-
-- **Gemini (free)**: ~1,500 screenshots/day (free tier limit)
-- **Claude (paid)**: ~$0.01-0.02 per screenshot
-
-### Run a Large Batch
-
-```bash
-source venv/bin/activate
-
-# Process all unprocessed screenshots (most recent first)
-python main.py --batch
-
-# Or process in chunks (e.g., 500 at a time)
-python main.py --batch --limit 500
-```
-
-The tool processes most recent screenshots first, so your newest files get renamed even if you hit rate limits.
-
-### Tips for Large Batches
-
-- **Gemini free tier**: Run 500-1000 at a time, wait an hour if rate limited
-- **Claude**: No real limits, but costs add up (~$10-20 for 1000 screenshots)
-- Run overnight for very large batches
-
-## Troubleshooting
-
-**"No module named 'rumps'"**
-Make sure you activated the virtual environment: `source venv/bin/activate`
-
-**"GEMINI_API_KEY not found"**
-Make sure you created the `.env` file and added your API key.
-
-**Screenshots aren't being detected**
-- Check that `WATCH_FOLDER` in `.env` matches where your screenshots are saved
-- Make sure "Start Watching" is enabled in the menu bar app
-
-**"Rate limited" error**
-The free Gemini tier has limits. Wait a minute and try again, or switch to Claude.
-
-## License
-
-MIT
+**Note:** the build is ad-hoc signed, so macOS treats each rebuild as a new
+app. After `./build.sh install`, it asks again for access to the screenshots
+folder (Desktop is protected). Until you allow it, the menu bar icon shows a
+warning triangle.

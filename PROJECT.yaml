@@ -1,0 +1,8 @@
+# Declared metadata. Volatile state (last deploy, cron status, git drift)
+# is probed live by ~/Coding/_meta/coding-status — never recorded here.
+name: screenshot-renamer
+owner: cove-xyz
+status: live
+purpose: Menu bar app that renames macOS screenshots by content, fully on-device (Vision + Apple Foundation Models)
+stack: Swift (AppKit), built with Command Line Tools via build.sh
+runs: ~/Applications/Screenshot Renamer.app (login item via SMAppService)
