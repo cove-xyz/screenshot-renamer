@@ -64,3 +64,7 @@ a from-scratch native rewrite.
 app. After `./build.sh install`, it asks again for access to the screenshots
 folder (Desktop is protected). Until you allow it, the menu bar icon shows a
 warning triangle.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
